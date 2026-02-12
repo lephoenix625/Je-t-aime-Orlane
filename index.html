@@ -1,0 +1,425 @@
+<!DOCTYPE html>  
+<html lang="fr">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Une question pour toi 💕</title>  
+    <style>  
+        * {  
+            margin: 0;  
+            padding: 0;  
+            box-sizing: border-box;  
+        }  
+        
+        body {  
+            font-family: 'Georgia', 'Times New Roman', serif;  
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);  
+            min-height: 100vh;  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            overflow-x: hidden;
+            position: relative;
+        }  
+
+        /* Cœurs flottants en arrière-plan */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart-float {
+            position: absolute;
+            font-size: 2em;
+            animation: float-up 8s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {  
+            text-align: center;  
+            background: rgba(255, 255, 255, 0.98);  
+            padding: 50px 40px;  
+            border-radius: 30px;  
+            box-shadow: 0 30px 80px rgba(255, 105, 180, 0.4);  
+            max-width: 650px;  
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+            border: 3px solid rgba(255, 182, 193, 0.5);
+        }  
+
+        /* Style de la barre de défilement */
+        .container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .container::-webkit-scrollbar-track {
+            background: rgba(255, 182, 193, 0.2);
+            border-radius: 10px;
+        }
+
+        .container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            border-radius: 10px;
+        }
+
+        h1 {  
+            font-size: 3em;  
+            background: linear-gradient(135deg, #ff6b9d, #c06c84);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 40px;  
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.2);  
+            animation: pulse 2s ease-in-out infinite;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }  
+
+        @keyframes pulse {  
+            0%, 100% {  
+                transform: scale(1);  
+            }  
+            50% {  
+                transform: scale(1.08);  
+            }  
+        }  
+
+        .buttons-container {  
+            position: relative;  
+            height: 150px;  
+            margin-top: 30px;  
+        }  
+
+        button {  
+            font-size: 1.5em;  
+            padding: 20px 50px;  
+            border: none;  
+            border-radius: 50px;  
+            cursor: pointer;  
+            font-weight: bold;  
+            transition: all 0.3s ease;  
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+        }  
+
+        #btnOui {  
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);  
+            color: white;  
+            margin-right: 20px;
+            position: relative;
+            overflow: hidden;
+        }  
+
+        #btnOui::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        #btnOui:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        #btnOui:hover {  
+            transform: scale(1.15);  
+            box-shadow: 0 15px 40px rgba(255, 105, 180, 0.5);
+        }  
+
+        #btnNon {  
+            background: linear-gradient(135deg, #d4a5a5 0%, #b19090 100%);  
+            color: white;  
+            position: absolute;  
+            left: 60%;  
+            top: 0;  
+            transition: all 0.3s ease;  
+        }  
+
+        .question-section {
+            transition: opacity 0.5s ease;
+        }
+
+        .question-section.hidden {
+            display: none;
+        }
+
+        .response-section {  
+            display: none;  
+            padding: 20px 0;
+        }
+
+        .response-section.visible {
+            display: block;
+            animation: fadeInScale 1s ease-in;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .response {  
+            font-size: 2.5em;  
+            background: linear-gradient(135deg, #ff6b9d, #c06c84);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeIn 1s ease-in;  
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.1);
+        }  
+
+        @keyframes fadeIn {  
+            from {  
+                opacity: 0;  
+                transform: translateY(-20px);  
+            }  
+            to {  
+                opacity: 1;  
+                transform: translateY(0);  
+            }  
+        }  
+
+        .love-message {
+            font-size: 1.4em;
+            color: #c06c84;
+            line-height: 1.8;
+            margin: 30px 0;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.2), rgba(255, 218, 224, 0.2));
+            border-radius: 20px;
+            border: 2px dashed rgba(255, 105, 180, 0.3);
+        }
+
+        .hearts {  
+            font-size: 3em;  
+            animation: bounce 1s ease infinite;
+            margin: 30px 0;
+        }  
+
+        @keyframes bounce {  
+            0%, 100% {  
+                transform: translateY(0);  
+            }  
+            50% {  
+                transform: translateY(-15px);  
+            }  
+        }
+
+        .music-note {
+            font-size: 2.5em;
+            margin-top: 30px;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1.2);
+            }
+            to {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        .romantic-quote {
+            font-size: 1.2em;
+            color: #8b5f65;
+            margin-top: 30px;
+            font-style: italic;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {  
+            h1 {  
+                font-size: 2.2em;  
+            }  
+              
+            button {  
+                font-size: 1.2em;  
+                padding: 15px 35px;  
+            }  
+
+            #btnOui {  
+                margin-right: 10px;  
+            }
+
+            .response {
+                font-size: 2em;
+            }
+
+            .love-message {
+                font-size: 1.1em;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+        }  
+    </style>
+</head>  
+<body>  
+    <!-- Cœurs flottants -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="container">  
+        <div class="question-section" id="questionSection">
+            <h1>Veux-tu m'embrasser ? 💋</h1>  
+            <div class="buttons-container">  
+                <button id="btnOui">Oui ❤️</button>  
+                <button id="btnNon">Non</button>  
+            </div>  
+        </div>
+
+        <div class="response-section" id="responseSection">  
+            <div class="response">  
+                Waouh moi aussi ! 😍  
+            </div>  
+            
+            <div class="hearts">  
+                💕 ❤️ 💖 💗 💕  
+            </div>
+
+            <div class="love-message">
+                Mon amour pour toi est égal à la limite en +∞ de la fonction 3x². 
+                <br><br>
+                Ce que je ressens pour toi est plus immense que le cosmos tout entier...
+                <br><br>
+                Chaque battement de mon cœur murmure ton nom (Orlane,Orlane), chaque étoile dans le ciel pâlit devant l'éclat de tes yeux.
+            </div>
+
+            <div class="music-note">🎵 💝 🎵</div>
+
+            <div class="romantic-quote">
+                "Dans un océan infini d'étoiles, c'est toi que mon cœur a choisi de contempler pour l'éternité."
+            </div>
+        </div>  
+    </div>
+
+    <!-- Élément audio pour la musique -->
+    <audio id="musicPlayer" preload="auto">
+        <source src="http://sharevideo1.com/v/ZEtjWGZ1UDFOSzA=?t=ytb&f=co" type="audio/mpeg">
+    </audio>  
+
+    <script>  
+        const btnNon = document.getElementById('btnNon');  
+        const btnOui = document.getElementById('btnOui');  
+        const questionSection = document.getElementById('questionSection');
+        const responseSection = document.getElementById('responseSection');
+        const container = document.querySelector('.container');
+        const musicPlayer = document.getElementById('musicPlayer');  
+        const floatingHearts = document.getElementById('floatingHearts');
+
+        // Créer des cœurs flottants
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-float';
+            heart.textContent = ['❤️', '💕', '💖', '💗', '💝'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            floatingHearts.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 13000);
+        }
+
+        // Générer des cœurs régulièrement
+        setInterval(createFloatingHeart, 500);
+
+        // Fonction pour déplacer le bouton Non  
+        function deplacerNon() {  
+            const containerRect = container.getBoundingClientRect();  
+            const btnRect = btnNon.getBoundingClientRect();  
+              
+            // Calculer les limites pour que le bouton reste dans le conteneur  
+            const maxX = window.innerWidth - btnRect.width - 20;  
+            const maxY = window.innerHeight - btnRect.height - 20;  
+              
+            // Générer des positions aléatoires  
+            const randomX = Math.random() * maxX;  
+            const randomY = Math.random() * maxY;  
+              
+            // Appliquer la nouvelle position  
+            btnNon.style.position = 'fixed';  
+            btnNon.style.left = randomX + 'px';  
+            btnNon.style.top = randomY + 'px';  
+        }  
+
+        // Déplacer le bouton au survol  
+        btnNon.addEventListener('mouseenter', deplacerNon);  
+          
+        // Déplacer aussi au toucher sur mobile  
+        btnNon.addEventListener('touchstart', (e) => {  
+            e.preventDefault();  
+            deplacerNon();  
+        });  
+
+        // Gestion du clic sur Oui  
+        btnOui.addEventListener('click', () => {  
+            // Masquer la section question
+            questionSection.classList.add('hidden');
+              
+            // Afficher la section réponse
+            responseSection.classList.add('visible');
+
+            // Remonter le scroll en haut
+            container.scrollTop = 0;
+
+            // Lancer la musique
+            musicPlayer.play().catch(error => {
+                console.log("Erreur de lecture:", error);
+                // En cas d'erreur, afficher un message à l'utilisateur
+                alert("Cliquez n'importe où pour lancer la musique 🎵");
+                document.addEventListener('click', () => {
+                    musicPlayer.play();
+                }, { once: true });
+            });
+        });  
+    </script>
+</body>  
+</html>
